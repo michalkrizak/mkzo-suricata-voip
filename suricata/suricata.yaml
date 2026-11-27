@@ -42,6 +42,15 @@ default-rule-path: /etc/suricata/rules
 rule-files:
   - voip.rules
 
+# IDS režim – pasivní odposlech na rozhraní sdíleném s Asteriskem
+af-packet:
+  - interface: eth0
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+    tpacket-v3: yes
+    threads: 2
+
 # IPS režim přes NFQUEUE (aktivní jen při spuštění s -q 0)
 nfq:
   mode: accept
