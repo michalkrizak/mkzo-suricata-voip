@@ -5,6 +5,8 @@ VŠB-TUO, ZS 2026/2027.
 
 **Autoři:** Michal Křižák, Jaroslav Petera
 
+> 📋 **Aktuální stav, co chybí a co je potřeba udělat:** viz [STAV-PROJEKTU.md](STAV-PROJEKTU.md)
+
 ## Cíl projektu
 
 Nasadit Suricatu jako IDS i IPS v prostředí VoIP (Asterisk, SIP/RTP), napsat vlastní detekční
