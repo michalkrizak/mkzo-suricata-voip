@@ -1,0 +1,29 @@
+# Vlastní pravidla pro detekci útoků na VoIP (SIP)
+# Rozsah SID: 9000001 – 9000999
+# Stav: PRVNÍ NÁVRH – pravidla zatím nebyla otestována v laboratoři.
+
+# --- Skenování a enumerace ---
+
+# Známé User-Agenty skenovacích nástrojů (SIPVicious, sipsak, sundayddr, ...)
+alert sip any any -> $SIP_SERVERS any (msg:"VOIP SCAN SIPVicious friendly-scanner User-Agent"; sip.user_agent; content:"friendly-scanner"; nocase; classtype:attempted-recon; sid:9000001; rev:1;)
+alert sip any any -> $SIP_SERVERS any (msg:"VOIP SCAN sipvicious User-Agent"; sip.user_agent; content:"sipvicious"; nocase; classtype:attempted-recon; sid:9000002; rev:1;)
+
+# Hromadné OPTIONS požadavky z jednoho zdroje (svmap / ping sweep)
+alert sip any any -> $SIP_SERVERS any (msg:"VOIP SCAN OPTIONS flood (possible svmap)"; sip.method; content:"OPTIONS"; detection_filter:track by_src, count 20, seconds 10; classtype:attempted-recon; sid:9000010; rev:1;)
+
+# Enumerace účtů – mnoho REGISTER požadavků z jednoho zdroje (svwar)
+alert sip any any -> $SIP_SERVERS any (msg:"VOIP ENUM REGISTER burst (possible svwar extension enumeration)"; sip.method; content:"REGISTER"; detection_filter:track by_src, count 30, seconds 10; classtype:attempted-recon; sid:9000011; rev:1;)
+
+# --- Brute-force hesel ---
+
+# Mnoho odpovědí 401/403 směrem k jednomu klientovi (svcrack)
+alert sip $SIP_SERVERS any -> any any (msg:"VOIP BRUTEFORCE many 401 Unauthorized to single client"; sip.stat_code; content:"401"; detection_filter:track by_dst, count 20, seconds 30; classtype:attempted-user; sid:9000020; rev:1;)
+alert sip $SIP_SERVERS any -> any any (msg:"VOIP BRUTEFORCE many 403 Forbidden to single client"; sip.stat_code; content:"403"; detection_filter:track by_dst, count 10, seconds 30; classtype:attempted-user; sid:9000021; rev:1;)
+
+# --- DoS / flood ---
+
+alert sip any any -> $SIP_SERVERS any (msg:"VOIP DOS INVITE flood"; sip.method; content:"INVITE"; detection_filter:track by_src, count 50, seconds 5; classtype:attempted-dos; sid:9000030; rev:1;)
+
+# --- SPIT (hromadné volání) ---
+
+alert sip any any -> $SIP_SERVERS any (msg:"VOIP SPIT many INVITE to different destinations"; sip.method; content:"INVITE"; detection_filter:track by_src, count 10, seconds 60; classtype:policy-violation; sid:9000040; rev:1;)

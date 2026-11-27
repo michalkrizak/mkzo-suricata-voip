@@ -1,0 +1,15 @@
+# Logy Suricaty z laboratoře
+lab/logs/
+
+# Build MkDocs
+site/
+
+# Python
+__pycache__/
+.venv/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

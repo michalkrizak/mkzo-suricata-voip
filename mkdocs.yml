@@ -1,0 +1,25 @@
+site_name: Suricata IDS/IPS pro VoIP
+site_description: Semestrální projekt MKZO – pokročilá konfigurace Suricata IDS/IPS z pohledu VoIP
+site_author: Michal Křižák, Jaroslav Petera
+docs_dir: docs
+
+theme:
+  name: material
+  language: cs
+  features:
+    - navigation.sections
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Úvod: index.md
+  - Současný stav: stav-poznani.md
+  - Laboratoř: laborator.md
+  - Řešení: reseni.md
+  - Výsledky a závěr: zaver.md
+  - Zdroje: zdroje.md

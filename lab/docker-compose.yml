@@ -1,0 +1,64 @@
+# Laboratoř: Asterisk (oběť) + Suricata (IDS/IPS) + útočník
+#
+# Suricata sdílí síťový namespace s Asteriskem (network_mode: service:asterisk),
+# takže vidí veškerý provoz, který k ústředně přichází. V IPS režimu se provoz
+# do Suricaty posílá přes iptables NFQUEUE ve stejném namespace.
+
+name: mkzo-voip
+
+services:
+  asterisk:
+    build: ./asterisk
+    container_name: asterisk
+    networks:
+      voipnet:
+        ipv4_address: 172.28.0.10
+    cap_add:
+      - NET_ADMIN            # kvůli iptables pravidlům pro IPS režim
+    volumes:
+      - ./asterisk/config:/etc/asterisk/custom:ro
+
+  suricata:
+    image: jasonish/suricata:7.0.10
+    container_name: suricata
+    network_mode: "service:asterisk"
+    depends_on:
+      - asterisk
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_NICE
+    environment:
+      # IDS = pasivní odposlech na eth0, IPS = inline přes NFQUEUE
+      - MODE=${SURICATA_MODE:-IDS}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ "$$MODE" = "IPS" ]; then
+          exec suricata -c /etc/suricata/suricata.yaml -q 0
+        else
+          exec suricata -c /etc/suricata/suricata.yaml -i eth0
+        fi
+    volumes:
+      - ../suricata/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ../suricata/rules:/etc/suricata/rules:ro
+      - ./logs:/var/log/suricata
+
+  attacker:
+    build: ./attacker
+    container_name: attacker
+    networks:
+      voipnet:
+        ipv4_address: 172.28.0.66
+    volumes:
+      - ../attacks:/attacks:ro
+      - ../pcaps:/pcaps
+    stdin_open: true
+    tty: true
+
+networks:
+  voipnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

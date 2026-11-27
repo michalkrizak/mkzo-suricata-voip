@@ -1,0 +1,48 @@
+%YAML 1.1
+---
+# Konfigurace Suricaty pro detekci útoků na VoIP
+# Výchozí hodnoty doplňuje vestavěná konfigurace; zde jen to, co měníme.
+
+vars:
+  address-groups:
+    HOME_NET: "[172.28.0.10]"           # Asterisk
+    EXTERNAL_NET: "!$HOME_NET"
+    SIP_SERVERS: "[172.28.0.10]"
+  port-groups:
+    SIP_PORTS: "[5060,5061]"
+    RTP_PORTS: "[10000:20000]"
+
+default-log-dir: /var/log/suricata/
+
+outputs:
+  - fast:
+      enabled: yes
+      filename: fast.log
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert:
+            metadata: yes
+        - sip                            # záznam každé SIP transakce
+        - flow
+        - anomaly
+        - stats:
+            interval: 30
+
+app-layer:
+  protocols:
+    sip:
+      enabled: yes
+    rtp:
+      enabled: yes
+
+default-rule-path: /etc/suricata/rules
+rule-files:
+  - voip.rules
+
+# IPS režim přes NFQUEUE (aktivní jen při spuštění s -q 0)
+nfq:
+  mode: accept
+  fail-open: yes

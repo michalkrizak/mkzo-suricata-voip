@@ -1,0 +1,52 @@
+# Pokročilá konfigurace Suricata IDS/IPS z pohledu VoIP
+
+Semestrální projekt č. 8 do předmětu **Multimediální komunikace a zabezpečení obsahu (MKZO)**,
+VŠB-TUO, ZS 2026/2027.
+
+**Autoři:** Michal Křižák, Jaroslav Petera
+
+## Cíl projektu
+
+Nasadit Suricatu jako IDS i IPS v prostředí VoIP (Asterisk, SIP/RTP), napsat vlastní detekční
+pravidla pro typické útoky na SIP telefonii a ověřit je na reálném provozu z útočných nástrojů
+(SIPVicious, SIPp, Nmap).
+
+## Struktura repozitáře
+
+| Složka | Obsah |
+|---|---|
+| `lab/` | Docker laboratoř: Asterisk (oběť), Suricata (IDS/IPS), útočník |
+| `suricata/` | Konfigurace `suricata.yaml` a vlastní pravidla `rules/voip.rules` |
+| `attacks/` | Skripty pro spuštění jednotlivých útočných scénářů |
+| `pcaps/` | Zachycený provoz pro ukázky a offline testování pravidel |
+| `docs/` | Dokumentace projektu (MkDocs, publikuje se jako web) |
+| `presentation/` | Podklady k desetiminutové prezentaci |
+
+## Rychlý start
+
+Požadavky: Docker (Docker Desktop s WSL2 na Windows, nebo Docker Engine na Linuxu).
+
+```bash
+cd lab
+docker compose up -d --build        # spustí Asterisk + Suricatu + útočníka
+docker compose exec attacker bash   # shell v útočném kontejneru
+docker compose logs -f suricata     # průběžné logy Suricaty
+```
+
+Alerty se ukládají do `lab/logs/eve.json` a `lab/logs/fast.log`.
+
+## Rozdělení práce
+
+| Část | Kdo |
+|---|---|
+| Laboratoř (Docker) | |
+| Pravidla Suricaty | |
+| Útočné scénáře a testování | |
+| Dokumentace a prezentace | |
+
+## Požadavky zadání
+
+1. Prezentace (10 min) a dokumentace formou webu: popis, řešení, závěr, podíl autorů, kódy.
+2. Skupina max. 2 studenti.
+3. Projekt obsahuje: název, popis tématu a state of the art, řešení, závěr a výsledky, zdroje.
+4. Hodnocení: max. 15 bodů.
