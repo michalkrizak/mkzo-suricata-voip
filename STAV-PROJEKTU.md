@@ -32,7 +32,7 @@ E-mail s výběrem tématu je už odeslaný.
 |---|---|---|
 | 1 | Otestovat zbývající útoky a doladit prahy pravidel | `svwar`, `svcrack`, INVITE flood (SIPp), SPIT – zatím netestováno |
 | 2 | Skripty pro útočné scénáře do `attacks/` | aby šel každý test pustit jedním příkazem |
-| 3 | Režim **IPS** (blokování přes NFQUEUE) | v compose je připravený, ale nevyzkoušený |
+| 3 | ~~Režim **IPS** (blokování přes NFQUEUE)~~ | ✅ hotovo – `lab/ips.sh on/off`, DROP sada `voip-ips.rules`, sken blokován inline |
 | 4 | Měření falešných poplachů | běžná registrace a hovor nesmí spouštět alerty |
 | 5 | Případně další pravidla | anomálie v SIP hlavičkách, RTP, porovnání s ET Open pravidly |
 | 6 | Zachycené `.pcap` ukázky do `pcaps/` | pro dokumentaci a offline testování |
@@ -74,7 +74,8 @@ Další užitečné příkazy:
 docker compose exec attacker bash                          # shell útočníka
 docker compose exec asterisk asterisk -rvvv                # konzole Asterisku
 docker compose restart suricata                            # po změně pravidel/konfigurace
-SURICATA_MODE=IPS docker compose up -d --force-recreate suricata   # přepnutí do IPS (netestováno)
+./ips.sh on                                                # přepnutí do IPS (inline blokování)
+./ips.sh off                                               # zpět na IDS
 ```
 
 ## 🔀 Jak spolu pracujeme v gitu

@@ -16,10 +16,16 @@
 #   normal        sipp              – legitimní registrace + hovor   (NEMĚL by nic spustit – test falešných poplachů)
 #   all           spustí scan, enum, bruteforce, invite-flood, spit za sebou
 #
+# Proměnné prostředí:
+#   RESET=1    před každým scénářem restartuje Suricatu (čisté okno pro měření)
+#   PCAP=1     zachytí provoz scénáře do pcaps/<scénář>.pcap (tcpdump v attackeru)
+#   SETTLE=N   čekání na dopsání alertů (výchozí 3 s)
+#
 # Příklady:
 #   ./attacks/run.sh scan
-#   ./attacks/run.sh bruteforce
-#   ./attacks/run.sh enum -e1000-1050      # vlastní rozsah linek pro svwar
+#   RESET=1 ./attacks/run.sh bruteforce
+#   PCAP=1 RESET=1 ./attacks/run.sh all          # čisté měření + zachyť pcapy
+#   ./attacks/run.sh enum -e1000-1050            # vlastní rozsah linek pro svwar
 
 set -u
 
@@ -45,6 +51,31 @@ warn() { printf '%s\n' "${Y}!! ${N} $*" >&2; }
 die()  { printf '%s\n' "${R}CHYBA:${N} $*" >&2; exit 1; }
 
 in_attacker() { $COMPOSE exec -T attacker "$@"; }
+
+# --- Zachytávání pcap (PCAP=1) ---------------------------------------------
+# Spustí tcpdump v kontejneru attacker a uloží provoz do pcaps/<scénář>.pcap.
+# Soubor jde pak testovat offline: suricata -r pcaps/<scénář>.pcap -S ... -l ...
+# Pozn.: cesty v kontejneru začínají "//" kvůli Git Bash (MSYS) na Windows.
+CAP_FILTER="udp port 5060 or (udp portrange 10000-20000)"
+
+start_capture() {
+  local name="$1"
+  [ "${PCAP:-0}" = "1" ] || return 0
+  say "PCAP=1 → zachytávám provoz do pcaps/${name}.pcap"
+  # -U = packet-buffered (nic se neztratí při brzkém ukončení), -n = bez DNS
+  $COMPOSE exec -d attacker tcpdump -i any -U -n -w "//pcaps/${name}.pcap" $CAP_FILTER >/dev/null 2>&1
+  sleep 1   # ať tcpdump stihne naběhnout před útokem
+}
+
+stop_capture() {
+  local name="$1"
+  [ "${PCAP:-0}" = "1" ] || return 0
+  sleep 1
+  in_attacker pkill -f "tcpdump.*${name}.pcap" >/dev/null 2>&1 || in_attacker pkill tcpdump >/dev/null 2>&1 || true
+  local sz
+  sz="$(in_attacker sh -c "ls -l //pcaps/${name}.pcap 2>/dev/null | awk '{print \$5}'" 2>/dev/null | tr -d '\r')"
+  [ -n "$sz" ] && say "uloženo pcaps/${name}.pcap (${sz} B)"
+}
 
 # --- Práce s alerty --------------------------------------------------------
 # Počet řádků fast.log před útokem (0 když ještě neexistuje).
@@ -133,6 +164,7 @@ run_one() {
     sleep "${RESET_WAIT:-6}"
   fi
   local before; before="$(snapshot)"
+  start_capture "$name"
   case "$name" in
     scan)         scenario_scan "$@";;
     enum)         scenario_enum "$@";;
@@ -142,6 +174,7 @@ run_one() {
     normal)       scenario_normal "$@";;
     *) die "neznámý scénář: $name";;
   esac
+  stop_capture "$name"
   say "čekám ${SETTLE}s na dopsání alertů…"
   sleep "$SETTLE"
   show_new_alerts "$before"

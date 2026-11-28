@@ -1,6 +1,9 @@
 # Logy Suricaty z laboratoře
 lab/logs/
 
+# Výstupy offline testů Suricaty nad pcapy
+pcaps/out/
+
 # Build MkDocs
 site/
 

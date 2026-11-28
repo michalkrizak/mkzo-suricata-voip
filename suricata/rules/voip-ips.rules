@@ -1,0 +1,30 @@
+# Pravidla pro IPS režim (inline přes NFQUEUE) – akce DROP.
+# Načítá se VÝHRADNĚ v IPS režimu přes `suricata -S .../voip-ips.rules`,
+# takže IDS sada (voip.rules) zůstává beze změny (jen alert).
+#
+# Rozdíly oproti voip.rules:
+#  - Pravidla ve směru OD útočníka mají akci `drop` (zahodí paket inline).
+#  - Frekvenční pravidla používají `detection_filter` (NE threshold:type both):
+#    v IPS chceme zahazovat KAŽDÝ paket po překročení prahu, ne jen první v okně.
+#  - Odpovědi ústředny (401/403) zůstávají `alert` – zahazovat odpovědi serveru
+#    útok nezastaví (útočník posílá dál), jen rozbije provoz. Blokujeme požadavky.
+#
+# SID jsou shodné s voip.rules (vždy je načtená jen jedna sada).
+
+# --- Skenování a enumerace (drop) ---
+drop sip any any -> $SIP_SERVERS any (msg:"VOIP SCAN SIPVicious friendly-scanner User-Agent"; sip.user_agent; content:"friendly-scanner"; nocase; classtype:attempted-recon; sid:9000001; rev:4;)
+drop sip any any -> $SIP_SERVERS any (msg:"VOIP SCAN sipvicious User-Agent"; sip.user_agent; content:"sipvicious"; nocase; classtype:attempted-recon; sid:9000002; rev:4;)
+
+drop sip any any -> $SIP_SERVERS any (msg:"VOIP SCAN OPTIONS flood (possible svmap)"; sip.method; content:"OPTIONS"; detection_filter:track by_src, count 20, seconds 10; classtype:attempted-recon; sid:9000010; rev:3;)
+
+drop sip any any -> $SIP_SERVERS any (msg:"VOIP ENUM REGISTER burst (possible svwar/svcrack)"; sip.method; content:"REGISTER"; detection_filter:track by_src, count 30, seconds 10; classtype:attempted-recon; sid:9000011; rev:3;)
+
+# --- Brute-force hesel (odpovědi serveru → jen alert) ---
+alert sip $SIP_SERVERS any -> any any (msg:"VOIP BRUTEFORCE many 401 to REGISTER (password guessing)"; sip.stat_code; content:"401"; pkt_data; content:"CSeq|3a|"; nocase; content:"REGISTER"; nocase; distance:0; detection_filter:track by_dst, count 20, seconds 30; classtype:attempted-user; sid:9000020; rev:3;)
+alert sip $SIP_SERVERS any -> any any (msg:"VOIP BRUTEFORCE many 403 Forbidden to single client"; sip.stat_code; content:"403"; detection_filter:track by_dst, count 10, seconds 30; classtype:attempted-user; sid:9000021; rev:3;)
+
+# --- DoS / flood (drop) ---
+drop sip any any -> $SIP_SERVERS any (msg:"VOIP DOS INVITE flood"; sip.method; content:"INVITE"; detection_filter:track by_src, count 50, seconds 5; classtype:attempted-dos; sid:9000030; rev:3;)
+
+# --- SPIT (drop) ---
+drop sip any any -> $SIP_SERVERS any (msg:"VOIP SPIT sustained INVITE volume (possible robocalling)"; sip.method; content:"INVITE"; detection_filter:track by_src, count 10, seconds 60; classtype:policy-violation; sid:9000040; rev:3;)

@@ -30,6 +30,14 @@ Jinak se detekční okna prolínají mezi scénáři – např. INVITE flood naf
 počítadlo INVITE/401, které pak spustí alert i u následně puštěného `normal`.
 (To není falešný poplach normálního provozu, ale důsledek souběhu oken.)
 
+**Zachytávání pcap:** s `PCAP=1` uloží každý scénář provoz do
+`pcaps/<scénář>.pcap` (přes tcpdump v kontejneru `attacker`). Tyto soubory jdou
+testovat offline bez laboratoře – viz [`pcaps/README.md`](../pcaps/README.md).
+
+```bash
+PCAP=1 RESET=1 ./attacks/run.sh all
+```
+
 Cíl útoků: Asterisk na `172.28.0.10:5060`. Linka **1001** má schválně slabé
 heslo `1234`.
 
