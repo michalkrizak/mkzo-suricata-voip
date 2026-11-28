@@ -35,7 +35,10 @@ services:
     command:
       - |
         if [ "$$MODE" = "IPS" ]; then
-          exec suricata -c /etc/suricata/suricata.yaml -q 0
+          # Inline přes NFQUEUE 0. Výhradně DROP sada (voip-ips.rules).
+          # Pravidla NFQUEUE v iptables přidává skript lab/ips.sh (běží
+          # v namespace Asterisku, který Suricata sdílí).
+          exec suricata -c /etc/suricata/suricata.yaml -S /etc/suricata/rules/voip-ips.rules -q 0
         else
           exec suricata -c /etc/suricata/suricata.yaml -i eth0
         fi

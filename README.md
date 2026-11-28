@@ -37,6 +37,29 @@ docker compose logs -f suricata     # průběžné logy Suricaty
 
 Alerty se ukládají do `lab/logs/eve.json` a `lab/logs/fast.log`.
 
+### Útočné scénáře
+
+Jedním příkazem z kořene repozitáře (viz [`attacks/README.md`](attacks/README.md)):
+
+```bash
+./attacks/run.sh scan|enum|bruteforce|invite-flood|spit|normal|all
+```
+
+### IDS vs. IPS režim
+
+Výchozí je **IDS** (pasivní detekce). Přepnutí do **IPS** (inline blokování přes
+NFQUEUE) obstará skript [`lab/ips.sh`](lab/ips.sh):
+
+```bash
+./lab/ips.sh on       # inline blokování: Suricata -q 0 + iptables NFQUEUE
+./lab/ips.sh off      # zpět na IDS
+./lab/ips.sh status   # aktuální režim
+```
+
+V IPS režimu se načítá sada s akcí `drop` (`suricata/rules/voip-ips.rules`).
+Ověřeno: sken `svmap` je zahozen inline (ústředna neodpoví), legitimní
+registrace a hovor projdou bez omezení.
+
 ## Rozdělení práce
 
 | Část | Kdo |
