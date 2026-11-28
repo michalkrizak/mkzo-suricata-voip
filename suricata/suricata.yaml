@@ -35,6 +35,9 @@ app-layer:
   protocols:
     sip:
       enabled: yes
+    # Pozn.: Suricata (ani 8.0) nemá vlastní app-layer parser pro RTP – tahle
+    # volba se fakticky ignoruje (RTP není ve výpisu --list-app-layer-protos).
+    # Ponecháno pro přehlednost; detekce RTP by musela jít přes udp pravidla.
     rtp:
       enabled: yes
 

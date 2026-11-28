@@ -19,7 +19,7 @@ services:
       - ./asterisk/config:/etc/asterisk/custom:ro
 
   suricata:
-    image: jasonish/suricata:7.0.10
+    image: jasonish/suricata:8.0.8
     container_name: suricata
     network_mode: "service:asterisk"
     depends_on:
