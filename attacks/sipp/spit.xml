@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+<!--
+  SPIT (SPam over Internet Telephony): jeden zdroj volá INVITE na mnoho
+  RŮZNÝCH linek (cílová linka se bere ze souboru spit-targets.csv jako
+  [field0]). Simuluje robotické hromadné vyzvánění.
+
+  Spouští se přes run.sh spit, který doplní -inf spit-targets.csv.
+-->
+<scenario name="spit-invite-sweep">
+
+  <send retrans="500">
+    <![CDATA[
+      INVITE sip:[field0]@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      Max-Forwards: 70
+      From: "sleva" <sip:reklama@[local_ip]>;tag=[call_number]
+      To: <sip:[field0]@[remote_ip]>
+      Call-ID: [call_id]
+      CSeq: 1 INVITE
+      Contact: <sip:reklama@[local_ip]:[local_port]>
+      User-Agent: SIPp-spit
+      Content-Type: application/sdp
+      Content-Length: [len]
+
+      v=0
+      o=reklama 53655765 2353687637 IN IP[local_ip_type] [local_ip]
+      s=-
+      c=IN IP[media_ip_type] [media_ip]
+      t=0 0
+      m=audio [media_port] RTP/AVP 0
+      a=rtpmap:0 PCMU/8000
+    ]]>
+  </send>
+
+  <!-- Ústředna odpoví 100/401/404/407 – vše bereme a hovor ukončíme.
+       Nás zajímá jen odeslaný INVITE na danou linku. -->
+  <recv response="100" optional="true"/>
+  <recv response="401" optional="true"/>
+  <recv response="404" optional="true"/>
+  <recv response="407" optional="true"/>
+
+</scenario>

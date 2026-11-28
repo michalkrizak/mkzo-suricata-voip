@@ -17,7 +17,7 @@ E-mail s výběrem tématu je už odeslaný.
   | Kontejner | IP | Popis |
   |---|---|---|
   | `asterisk` | 172.28.0.10 | Asterisk 18.10, linky **1001** (heslo `1234` – schválně slabé) a **1002** |
-  | `suricata` | sdílí síť s Asteriskem | Suricata 7.0.10, režim IDS, vidí veškerý provoz k ústředně |
+  | `suricata` | sdílí síť s Asteriskem | Suricata 8.0.8, režim IDS, vidí veškerý provoz k ústředně |
   | `attacker` | 172.28.0.66 | SIPVicious, SIPp, nmap, hping3, tcpdump |
 
 - **Konfigurace Suricaty** (`suricata/suricata.yaml`) – zapnuté SIP a RTP parsery, logy do `eve.json` a `fast.log`.
@@ -86,8 +86,15 @@ SURICATA_MODE=IPS docker compose up -d --force-recreate suricata   # přepnutí 
 
 ## ⚠️ Na co si dát pozor
 
-- Používáme **Suricatu 7.0** – klíčová slova jako `sip.user_agent`, `sip.from` apod. jsou až v Suricatě 8.
-  V 7.0 fungují `sip.method`, `sip.uri`, `sip.stat_code`, `sip.request_line`, `sip.response_line`,
-  na zbytek je potřeba hledat přímo v payloadu (`content:"User-Agent|3a| ..."`).
+- Používáme **Suricatu 8.0** (dřív 7.0.10, ale ta je od 7/2026 po konci podpory – EOL).
+  Díky 8.0 můžeme v pravidlech používat novější SIP klíčová slova `sip.user_agent`,
+  `sip.from`, `sip.to` apod. (pravidla 9000001/9000002 teď hledají přímo v hlavičce
+  `sip.user_agent` místo v syrovém payloadu).
+- **RTP nemá v Suricatě vlastní app-layer parser** (ani v 8.0) – `rtp: enabled: yes`
+  v `suricata.yaml` se tedy fakticky ignoruje. Případná detekce útoků na RTP by
+  musela být přes obyčejná `udp` pravidla na portech `$RTP_PORTS`.
+- **Suricata sdílí síťový namespace s Asteriskem** – po restartu kontejneru
+  `asterisk` (nebo změně jeho konfigurace) je nutné restartovat i Suricatu
+  (`docker compose restart suricata`), jinak oslepne.
 - Soubory mají **LF** konce řádků (řeší `.gitattributes`) – skripty běží v Linuxových kontejnerech.
 - Složka `lab/logs/` je v `.gitignore`, logy se necommitují.
