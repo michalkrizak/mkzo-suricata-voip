@@ -35,15 +35,17 @@ nejen **detekovat** (IDS), ale v inline režimu i **blokovat** (IPS).
 
 ## Podíl autorů
 
-> _K potvrzení oběma autory před odevzdáním._
-
 | Oblast | Autor |
 |---|---|
-| Laboratoř (Docker, Asterisk, topologie) | |
-| Konfigurace Suricaty a vlastní pravidla | |
-| Útočné scénáře a jejich testování | |
-| IPS režim (NFQUEUE, blokování) | |
-| Dokumentace a prezentace | |
+| Laboratoř (Docker, Asterisk, topologie) | Michal Křižák |
+| Konfigurace Suricaty, první návrh pravidel | Michal Křižák |
+| Přechod na Suricatu 8, doladění prahů pravidel | Jaroslav Petera |
+| Útočné scénáře (`run.sh`, SIPp scénáře) a jejich testování | Jaroslav Petera |
+| IPS režim (NFQUEUE, DROP sada, `ips.sh`) | Jaroslav Petera |
+| Zachycené pcapy a offline testování | Jaroslav Petera |
+| Texty dokumentace | Jaroslav Petera |
+| Repozitář, web dokumentace (MkDocs, GitHub Pages) | Michal Křižák |
+| Prezentace | Michal Křižák |
 
 Zdrojové kódy (konfigurace, pravidla, skripty) jsou součástí
 [repozitáře projektu](https://github.com/michalkrizak/mkzo-suricata-voip).

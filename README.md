@@ -62,10 +62,14 @@ registrace a hovor projdou bez omezení.
 
 | Část | Kdo |
 |---|---|
-| Laboratoř (Docker) | |
-| Pravidla Suricaty | |
-| Útočné scénáře a testování | |
-| Dokumentace a prezentace | |
+| Laboratoř (Docker) | Michal Křižák |
+| Pravidla Suricaty | Michal Křižák (první návrh), Jaroslav Petera (Suricata 8, doladění) |
+| Útočné scénáře a testování | Jaroslav Petera |
+| IPS režim | Jaroslav Petera |
+| Dokumentace | Jaroslav Petera (texty), Michal Křižák (web) |
+| Prezentace | Michal Křižák |
+
+Podrobně viz kapitola [Podíl autorů](docs/index.md#podil-autoru) v dokumentaci.
 
 ## Požadavky zadání
 
